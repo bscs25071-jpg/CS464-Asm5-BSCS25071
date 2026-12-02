@@ -4457,6 +4457,7 @@ GameObject:
   - component: {fileID: 1576387291550882255}
   - component: {fileID: 7485988773982901429}
   - component: {fileID: 2727190502925812407}
+  - component: {fileID: 8303806884513616980}
   m_Layer: 5
   m_Name: HUD_Canvas
   m_TagString: Untagged
@@ -4577,6 +4578,18 @@ MonoBehaviour:
   gameOverScoreText: {fileID: 8920758238635401248}
   musicSlider: {fileID: 5856520934266339804}
   sfxSlider: {fileID: 2156714401704486903}
+--- !u!114 &8303806884513616980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8279612044883864707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12a6a176ff313d14e851acecce455e7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FrameStats
 --- !u!1 &8430466867180603477
 GameObject:
   m_ObjectHideFlags: 0
