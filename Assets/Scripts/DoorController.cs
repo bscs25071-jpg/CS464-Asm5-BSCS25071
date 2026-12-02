@@ -2,48 +2,96 @@ using UnityEngine;
 
 public class DoorController : MonoBehaviour
 {
-    [SerializeField] Animator animator;      // door ka Animator
-    [SerializeField] float closeDelay = 1.5f; // itni der baad band hoga
-    [SerializeField] float range = 3f;        // player itne meter ke andar ho to E kaam kare
-    [SerializeField] Transform player;
+    [Header("Slots")]
+    [SerializeField] Animator animator;        // door ka Animator
+    [SerializeField] Transform player;         // scene wala asli Player
 
-    // IMPORTANT: naam ko sirf EK baar hash karo, har frame string mat banao
+    [Header("Numbers")]
+    [SerializeField] float closeDelay = 1.5f;  // door se door jaane ke itni der baad band
+    [SerializeField] float range = 3f;         // itne meter ke andar = paas
+
+    [Header("Test (kaam hone ke baad untick karo)")]
+    [SerializeField] bool debugLogs = true;    // screen par info dikhata hai
+
+    // "Open" naam sirf ek baar hash hota hai
     static readonly int OpenId = Animator.StringToHash("Open");
 
-    public bool IsOpen { get; private set; }
-    float leftAt = -1f; // jab player range se nikla uska time
+    // IsOpen ab SEEDHA Animator ki bool se aata hai.
+    // Chahe door E se khule, ya tumne Animator mein tick kiya ho, ye hamesha sahi rahega.
+    public bool IsOpen { get { return animator != null && animator.GetBool(OpenId); } }
 
-    // Door kholne/band karne ka SIRF yahi ek raasta hai.
-    // E key, lever, intro, sab isi ko call karein.
+    float leftAt = -1f;     // jab player range se bahar gaya (-1 = abhi andar hai)
+    float dist;             // debug ke liye
+    bool near;              // debug ke liye
+
+    void Awake()
+    {
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+
+        // Tag "Player" wala object mile to wahi use karo, warna slot wala
+        GameObject p = GameObject.FindWithTag("Player");
+        if (p != null) player = p.transform;
+
+        if (animator == null) Debug.LogError("DoorController: Animator nahi mila!", this);
+        if (player == null) Debug.LogError("DoorController: Player nahi mila!", this);
+    }
+
+    // Door kholne/band karne ka SIRF yahi raasta
     public void SetOpen(bool value)
     {
-        IsOpen = value;
         leftAt = -1f;
         animator.SetBool(OpenId, value);
     }
 
     void Update()
     {
-        bool near = (player.position - transform.position).sqrMagnitude <= range * range;
+        if (player == null || animator == null) return;
 
-        // E dabao + paas ho -> toggle
+        float sqr = (player.position - transform.position).sqrMagnitude;
+        near = sqr <= range * range;
+        if (debugLogs) dist = Mathf.Sqrt(sqr);
+
+        // A) E dabao aur paas ho: toggle
         if (near && Input.GetKeyDown(KeyCode.E))
+        {
             SetOpen(!IsOpen);
+            return;
+        }
 
-        // Khula hai aur player door se door chala gaya -> 1.5 s baad band
+        // B) Door khula hai aur player door se door: timer chalao, phir band
         if (IsOpen && !near)
         {
             if (leftAt < 0f) leftAt = Time.time;
             if (Time.time - leftAt >= closeDelay) SetOpen(false);
         }
-        else leftAt = -1f;
+        else
+        {
+            leftAt = -1f;
+        }
     }
 
-    // Animation Event isi ko call karta hai (clip se, script se nahi)
+    // Animation Event isi ko call karta hai
     public void OnDoorSound(string soundName)
     {
-        // Yahan apna AudioManager call karo, jaise:
-        // AudioManager.Instance.PlaySFX(soundName);
         Debug.Log("Door sound: " + soundName);
+    }
+
+    // Test: Play mode mein script ke title par right-click -> Test Close
+    [ContextMenu("Test Close")]
+    void TestClose() { SetOpen(false); }
+
+    // Game view ke corner mein info (sirf test ke liye)
+    void OnGUI()
+    {
+        if (!debugLogs) return;
+        GUI.Label(new Rect(10, 60, 400, 25),
+            "Dist: " + dist.ToString("F1") + " | near: " + near + " | IsOpen: " + IsOpen);
+    }
+
+    // Scene view mein peela circle = range
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, range);
     }
 }
