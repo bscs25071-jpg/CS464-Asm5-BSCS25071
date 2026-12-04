@@ -42,7 +42,7 @@ Before / after one fix (`Level03`):
 | **Batches** | `93` | `92` | Merged static floor, wall, and barrel meshes into static draw batches. |
 | **GC Allocated In Frame** | `1012 B` | `1012 B` | Kept `Update()` loops free of per-frame heap allocations (`new`, `Instantiate`, or string concatenation). |
 <p>
-<img src="Docs/framestats-reading-1.jpg" width="320" alt="FrameStats Before on Level03">
+
 <img src="Docs/build-framestats.png" width="320" alt="FrameStats After on Level03">
 </p>
 1. **Which mode my sun and one lamp use, and what that costs me:** My sun is a Directional Light in Realtime mode with soft shadows, because a script changes its colour and intensity per level and during the intro; a Mixed sun would keep its baked bounce. That costs a realtime shadow pass every frame. My Level 4 lamp is Baked with no shadows, so it is free at runtime, but it cannot light the moving player, so I added a Light Probe Group.
